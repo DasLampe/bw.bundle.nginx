@@ -7,6 +7,24 @@ You can either specify a file on your server or you can put the file into `data/
 
 `default_includes` will be added to each site. If you want to ignore `default_includes` in one site you could use `'includes': bundlewrap.metadata.atomic([])`
 
+## ACME HTTP-01 challenges
+Sites with `ssl.letsencrypt` enabled share the same challenge directory.
+By default, nginx looks for each token under
+`/var/www/letsencrypt/.well-known/acme-challenge/`.
+
+For a client such as dehydrated that writes tokens directly into a dedicated
+directory, set these options in the top-level `nginx` metadata:
+
+```python
+'letsencrypt_root': '/var/lib/dehydrated/acme-challenges',
+'letsencrypt_flat': True,
+```
+
+nginx checks `.well-known/acme-challenge/<token>` under the configured root
+first. With `letsencrypt_flat` enabled, it also checks `<token>` directly
+under that root. Use a directory containing only public challenge files and
+make it readable by nginx. Missing tokens return 404.
+
 ## Options
 ```python
 'nginx': {
@@ -14,6 +32,8 @@ You can either specify a file on your server or you can put the file into `data/
 	'user': 'nginx',
 	'compress': True,
     'enable_websockets': False,
+    'letsencrypt_root': '/var/www/letsencrypt',
+    'letsencrypt_flat': False,
     'resolver': ['1.1.1.1', '1.0.0.1', '[2606:4700:4700::1111]', '[2606:4700:4700::1001]'],
     'ssl': {
         'protocols': ['TLSv1.2', 'TLSv1.3'],
