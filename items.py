@@ -151,6 +151,10 @@ files['/etc/nginx/snippets/letsencrypt.conf'] = {
         'nginx': node.metadata.get('nginx', {}),
     },
     'mode': '0644',
+    'tags': ['nginx-config'],
+    'triggers': [
+        'svc_systemd:nginx:restart',
+    ],
 }
 
 if node.metadata.get('nginx', {}).get('bw_managed', False):
